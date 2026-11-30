@@ -97,11 +97,20 @@ Measured on an XSMALL warehouse in November 2026:
 - "Retrain `FRAUD_XGB` with my chargeback labels and show the precision/recall curve at three thresholds, with alert volume per day at each."
 - "Add a rule for first-party fraud and backtest it on 90 days of my data. Report how many extra alerts it adds and how many confirmed frauds it catches."
 
-## How it's built
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
 
-- Next.js (App Router) + TypeScript + Tailwind + Recharts; `snowflake-sdk` on the server for Live mode, with bind variables for every input.
-- `lib/live-data.ts` holds the Live queries; `lib/client.ts` switches between the API routes (Live) and `lib/mock/sample.json` (Sample).
-- `npm run build:example` exports the Sample-mode app to `docs/try/` for GitHub Pages; `npm run capture` refreshes the screenshots; `node scripts/capture-sample.mjs` refreshes the sample bundle from a running Live app.
+## How it works
+
+- **Features, model, and scores in Snowflake.** A Feature Store view (a Dynamic Table) feeds an XGBoost
+  model trained with Snowpark ML, registered in the Model Registry, and run in the warehouse.
+- **Model plus rules.** Alerts combine the model score with card-testing, impossible-travel, and
+  shared-device rules, each with reason codes taken from the feature values.
+- **Links and AI.** A recursive CTE builds the account-device-IP graph; `AI_COMPLETE` drafts case notes and
+  a Cortex Agent answers questions over `APP.ALERTS_SV`.
+- **Split data layer.** `lib/client.ts` switches between the API routes (`lib/live-data.ts`, bind variables
+  for every input) and `lib/mock/sample.json`. `npm run build:example` exports Sample mode to `docs/try/`.
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 ## License
 
