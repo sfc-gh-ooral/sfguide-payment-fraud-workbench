@@ -135,7 +135,7 @@ export default function AlertQueue() {
         </Panel>
 
         {sel && (
-          <aside role="dialog" className="panel drawer p-4 h-fit xl:sticky xl:top-[110px] space-y-4" aria-label={`Alert ${sel.ALERT_ID} details`}>
+          <aside role="dialog" className="panel drawer min-w-0 p-4 h-fit xl:sticky xl:top-[110px] space-y-4" aria-label={`Alert ${sel.ALERT_ID} details`}>
             <div className="flex items-start justify-between gap-2">
               <div><div className="eyebrow">Alert detail</div><div className="mono text-lg font-bold">{sel.ALERT_ID}</div><div className="text-sm muted">{sel.CUSTOMER_NAME} · <span className="mono">{sel.ACCOUNT_ID}</span></div></div>
               <button className="btn btn-sm !p-1.5" onClick={() => setSel(undefined)} aria-label="Close details"><X className="w-4 h-4" /></button>
