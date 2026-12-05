@@ -10,6 +10,7 @@ import { Empty, ErrorBox, PageHead, Panel, PoweredBy, Skeleton, SourceChip, Tag,
 import { useAsync } from '@/components/useAsync';
 import { fetchAlerts, sendAction } from '@/lib/client';
 import type { Alert } from '@/lib/types';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 const TABS = [['OPEN', 'Open'], ['CONFIRMED_FRAUD', 'Confirmed fraud'], ['FALSE_POSITIVE', 'False positive']] as const;
 const ACTIONS = [
@@ -39,6 +40,8 @@ export default function AlertQueue() {
   const [chan, setChan] = useState('ALL');
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: 'SCORE', dir: -1 });
   const q = useAsync(() => fetchAlerts(status), [status]);
+  // The drawer takes focus when it opens (it sits below the list on narrower screens) and closes on Escape.
+  useDialogKeys(!!sel, () => setSel(undefined));
 
   const rows = useMemo(() => {
     const t = term.trim().toLowerCase();
@@ -103,7 +106,7 @@ export default function AlertQueue() {
                   <tbody>
                     {rows.map((a) => (
                       <tr key={a.ALERT_ID} className={`cursor-pointer ${sel?.ALERT_ID === a.ALERT_ID ? 'is-selected' : ''}`} onClick={() => setSel(a)}>
-                        <td><div className="flex items-center gap-2"><Tag tone={priorityTone(a.PRIORITY)} mono>{a.PRIORITY[0]}</Tag><span className="mono font-semibold">{a.ALERT_ID}</span></div>
+                        <td><div className="flex items-center gap-2"><Tag tone={priorityTone(a.PRIORITY)} mono>{a.PRIORITY[0]}</Tag><button className="mono font-semibold hover:text-signal" onClick={(e) => { e.stopPropagation(); setSel(a); }} aria-label={`Show details for ${a.ALERT_ID}`}>{a.ALERT_ID}</button></div>
                           <div className="text-xs muted mt-0.5">{a.CUSTOMER_NAME} · <span className="mono">{a.ACCOUNT_ID}</span></div></td>
                         <td><div className="text-[13px]">{nice(a.CHANNEL)}</div><div className="text-xs muted truncate max-w-[180px]">{a.MERCHANT_NAME ?? 'Instant payment'} · <span className="mono">{a.CREATED_TS.slice(5, 16)}</span></div></td>
                         <td className="text-right mono font-semibold">{usd(a.AMOUNT)}</td>
@@ -119,7 +122,7 @@ export default function AlertQueue() {
               <ul className="md:hidden divide-y divide-[var(--line)]">
                 {rows.map((a) => (
                   <li key={a.ALERT_ID} className="p-3" onClick={() => setSel(a)}>
-                    <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Tag tone={priorityTone(a.PRIORITY)} mono>{a.PRIORITY[0]}</Tag><span className="mono font-semibold">{a.ALERT_ID}</span></span><span className="mono font-semibold">{usd(a.AMOUNT)}</span></div>
+                    <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Tag tone={priorityTone(a.PRIORITY)} mono>{a.PRIORITY[0]}</Tag><button className="mono font-semibold" onClick={(e) => { e.stopPropagation(); setSel(a); }} aria-label={`Show details for ${a.ALERT_ID}`}>{a.ALERT_ID}</button></span><span className="mono font-semibold">{usd(a.AMOUNT)}</span></div>
                     <div className="text-xs muted mt-1">{a.CUSTOMER_NAME} · {nice(a.CHANNEL)}</div>
                     <div className="flex items-center justify-between mt-2 gap-2"><ScoreCell s={a.SCORE} /><SlaPill min={a.SLA_MIN_LEFT} open={status === 'OPEN'} /></div>
                     <div className="flex flex-wrap gap-1 mt-2">{a.REASON_CODES.slice(0, 3).map((r) => <Tag key={r}>{nice(r)}</Tag>)}</div>
@@ -132,7 +135,7 @@ export default function AlertQueue() {
         </Panel>
 
         {sel && (
-          <aside className="panel drawer p-4 h-fit xl:sticky xl:top-[110px] space-y-4" aria-label={`Alert ${sel.ALERT_ID} details`}>
+          <aside role="dialog" className="panel drawer min-w-0 p-4 h-fit xl:sticky xl:top-[110px] space-y-4" aria-label={`Alert ${sel.ALERT_ID} details`}>
             <div className="flex items-start justify-between gap-2">
               <div><div className="eyebrow">Alert detail</div><div className="mono text-lg font-bold">{sel.ALERT_ID}</div><div className="text-sm muted">{sel.CUSTOMER_NAME} · <span className="mono">{sel.ACCOUNT_ID}</span></div></div>
               <button className="btn btn-sm !p-1.5" onClick={() => setSel(undefined)} aria-label="Close details"><X className="w-4 h-4" /></button>

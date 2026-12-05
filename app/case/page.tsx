@@ -158,7 +158,7 @@ function CaseView() {
                 <span className="mono text-[11.5px] muted pt-0.5 pl-1">{t.TS.slice(5, 16)}</span>
                 <span className="relative flex justify-center h-full"><span className="absolute top-0 bottom-[-8px] w-px bg-[var(--line)]" /><span className="relative mt-1.5 w-2.5 h-2.5 rounded-full" style={{ background: dot, boxShadow: t.FLAGGED ? '0 0 10px var(--fraud)' : undefined }} /></span>
                 <span className="min-w-0 text-[13px]">{t.KIND === 'EVENT' ? <strong className="text-link">{t.LABEL}</strong> : t.LABEL} {t.FLAGGED && <Tag tone="fraud">Alert</Tag>}
-                  <span className="block text-[11.5px] muted mono truncate">{t.CHANNEL ? nice(t.CHANNEL) : 'Login event'}{t.DEVICE_ID ? ` · ${t.DEVICE_ID}` : ''}</span></span>
+                  <span className="block text-[11.5px] muted mono sm:truncate">{t.CHANNEL ? nice(t.CHANNEL) : 'Login event'}{t.DEVICE_ID ? ` · ${t.DEVICE_ID}` : ''}</span></span>
                 <span className="mono text-[13px] font-semibold text-right pr-1">{t.AMOUNT != null ? usd(t.AMOUNT) : ''}</span>
               </li>
             );

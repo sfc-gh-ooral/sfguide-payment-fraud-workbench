@@ -4,8 +4,10 @@
 // switching to Live opens setup steps instead (the app never asks for credentials in the browser).
 import { Database, FlaskConical, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
 import { type Mode, preferSample, setPreferredMode } from '@/lib/mode';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 const REPO = 'https://github.com/sfc-gh-ooral/sfguide-payment-fraud-workbench';
 
@@ -14,6 +16,7 @@ export function ModeChip() {
   const [mode, setMode] = useState<Mode>();
   const [help, setHelp] = useState(false);
   const [modeError, setModeError] = useState<string>();
+  useDialogKeys(help, () => setHelp(false));
 
   useEffect(() => {
     const done = (c: boolean) => { setConfigured(c); setMode(c && !preferSample() ? 'live' : 'sample'); };
@@ -45,12 +48,13 @@ export function ModeChip() {
           {live ? <span className="pulse text-clear" aria-hidden /> : <Database className="w-3.5 h-3.5" aria-hidden />}<span className="hidden sm:inline">Live</span>
         </button>
       </div>
-      <span className={`mono text-[10.5px] font-bold px-2 py-1 rounded border ${live ? 'text-clear border-[color-mix(in_srgb,var(--clear)_45%,transparent)]' : 'text-warn border-[color-mix(in_srgb,var(--warn)_45%,transparent)]'}`}
+      <span className={`mono text-[11px] font-bold px-2 py-1 rounded border ${live ? 'text-clear border-[color-mix(in_srgb,var(--clear)_45%,transparent)]' : 'text-warn border-[color-mix(in_srgb,var(--warn)_45%,transparent)]'}`}
         title={live ? 'Connected to Snowflake' : 'Synthetic data bundled with the app'}>{live ? 'ENV · LIVE' : 'ENV · SAMPLE'}</span>
 
-      {help && (
+      {/* Portaled to <body>: the header's backdrop-filter would otherwise trap `fixed` inside the top bar. */}
+      {help && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setHelp(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="live-help-title" className="panel rise max-w-lg w-full p-5"
+          <div role="dialog" aria-modal="true" aria-labelledby="live-help-title" className="panel rise max-w-lg w-full p-5 max-h-[calc(100dvh-2rem)] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 id="live-help-title" className="text-base font-semibold">Connect Snowflake to use Live mode</h2>
@@ -77,7 +81,8 @@ SNOWFLAKE_PRIVATE_KEY_PATH=/absolute/path/to/pfw_rsa_key.p8`}</pre>
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

@@ -50,7 +50,7 @@ export default function ModelPage() {
           { icon: Cpu, k: 'AUC · avg precision', v: `${e.auc.toFixed(4)} · ${e.avgPrecision.toFixed(3)}` },
           { icon: Database, k: 'Training rows', v: `${e.trainRows.toLocaleString()} (${e.trainFraud.toLocaleString()} fraud)` },
         ].map(({ icon: I, k, v }) => (
-          <div key={k} className="panel rise p-3.5 flex items-center gap-3 min-w-0"><I className="w-5 h-5 text-signal shrink-0" aria-hidden /><div className="min-w-0"><div className="eyebrow">{k}</div><div className="mono text-[13px] font-semibold truncate" title={v}>{v}</div></div></div>
+          <div key={k} className="panel rise p-3.5 flex items-center gap-3 min-w-0"><I className="w-5 h-5 text-signal shrink-0" aria-hidden /><div className="min-w-0"><div className="eyebrow">{k}</div><div className="mono text-[13px] font-semibold [overflow-wrap:anywhere] sm:truncate" title={v}>{v}</div></div></div>
         ))}
       </div>
 
@@ -71,7 +71,7 @@ export default function ModelPage() {
             <ComposedChart data={data} margin={{ left: -14, right: -6, top: 8 }}>
               <defs><linearGradient id="gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--fraud)" stopOpacity={0.25} /><stop offset="1" stopColor="var(--fraud)" stopOpacity={0} /></linearGradient></defs>
               <CartesianGrid vertical={false} />
-              <XAxis dataKey="t" tickLine={false} axisLine={false} />
+              <XAxis dataKey="t" tickLine={false} axisLine={false} minTickGap={16} />
               <YAxis yAxisId="pct" domain={[0, 100]} unit="%" tickLine={false} axisLine={false} />
               <YAxis yAxisId="n" orientation="right" tickLine={false} axisLine={false} />
               <Tooltip content={<ChartTip />} cursor={{ stroke: 'var(--line-strong)' }} />
@@ -79,7 +79,7 @@ export default function ModelPage() {
               <Bar yAxisId="n" dataKey="Alerts / day" fill="var(--link)" fillOpacity={0.35} barSize={14} isAnimationActive={false} />
               <Area yAxisId="pct" dataKey="Recall" stroke="var(--fraud)" strokeWidth={1.5} fill="url(#gr)" isAnimationActive={false} />
               <Line yAxisId="pct" dataKey="Precision" stroke="var(--signal)" strokeWidth={2} dot={false} isAnimationActive={false} />
-              <ReferenceLine yAxisId="pct" x={p.THRESHOLD.toFixed(2)} stroke="var(--warn)" strokeDasharray="4 3" label={{ value: 'threshold', fill: 'var(--warn)', fontSize: 10, position: 'insideTopRight' }} />
+              <ReferenceLine yAxisId="pct" x={p.THRESHOLD.toFixed(2)} stroke="var(--warn)" strokeDasharray="4 3" label={{ value: 'threshold', fill: 'var(--warn)', fontSize: 11, position: 'insideTopRight' }} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
