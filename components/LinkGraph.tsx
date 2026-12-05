@@ -37,7 +37,7 @@ export function LinkGraph({ nodes, edges, focus }: { nodes: GraphNode[]; edges: 
               {n.type === 'ACCOUNT'
                 ? <circle cx={p.x} cy={p.y} r={big ? 13 : 8} fill={big || n.id.startsWith('A0600') ? 'var(--fraud)' : COLOR.ACCOUNT} stroke="var(--surface)" strokeWidth={2} filter={big ? 'url(#lg-glow)' : undefined} />
                 : <rect x={p.x - 6} y={p.y - 6} width={12} height={12} rx={n.type === 'IP' ? 6 : 2} fill={COLOR[n.type]} stroke="var(--surface)" strokeWidth={2} />}
-              <text x={p.x} y={p.y + (big ? 26 : 19)} fontSize={big ? 11 : 9} fontWeight={big ? 700 : 500} textAnchor="middle" fill="var(--ink)">{n.label}</text>
+              <text x={p.x} y={p.y + (big ? 26 : 19)} fontSize={big ? 12 : 10} fontWeight={big ? 700 : 500} textAnchor="middle" fill="var(--ink)">{n.label}</text>
             </g>
           );
         })}
@@ -49,6 +49,13 @@ export function LinkGraph({ nodes, edges, focus }: { nodes: GraphNode[]; edges: 
         <span className="flex items-center gap-1"><span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: 'var(--fraud)' }} />Alerted or new mule-pattern account</span>
         <span>Rings = hops from the alerted account</span>
       </div>
+      {/* The node labels are too small to read at phone width, so the IDs are listed as text there. */}
+      <dl className="md:hidden mt-3 space-y-1.5 text-xs">
+        {(['ACCOUNT', 'DEVICE', 'IP'] as const).map((t) => {
+          const ids = nodes.filter((n) => n.type === t).map((n) => n.label);
+          return ids.length ? <div key={t}><dt className="eyebrow">{t === 'IP' ? 'IP addresses' : t === 'DEVICE' ? 'Devices' : 'Accounts'}</dt><dd className="mono break-words">{ids.join(' · ')}</dd></div> : null;
+        })}
+      </dl>
     </div>
   );
 }
