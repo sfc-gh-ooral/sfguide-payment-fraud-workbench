@@ -85,16 +85,16 @@ export function Kpi({ label, value, format, sub, delta, goodWhenDown, spark, col
   const good = delta === undefined ? undefined : goodWhenDown ? delta <= 0 : delta >= 0;
   return (
     <div className="panel panel-hover rise p-4 flex flex-col gap-1 min-w-0">
-      <div className="flex items-center justify-between gap-2"><span className="eyebrow truncate">{label}</span>{icon && <span className="muted">{icon}</span>}</div>
+      <div className="flex items-center justify-between gap-2"><span className="eyebrow sm:truncate">{label}</span>{icon && <span className="muted">{icon}</span>}</div>
       <div className="mono text-[26px] font-bold tracking-tight leading-none mt-1" style={{ color }}><Counter value={value} format={format} /></div>
-      <div className="flex items-center gap-2 text-xs muted min-h-[18px]">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2 text-xs muted min-h-[18px]">
         {delta !== undefined && (
           <span className={`mono inline-flex items-center gap-0.5 font-semibold ${good ? 'text-clear' : 'text-fraud'}`}>
             {delta >= 0 ? <ArrowUpRight className="w-3.5 h-3.5" aria-hidden /> : <ArrowDownRight className="w-3.5 h-3.5" aria-hidden />}
             {Math.abs(delta * 100).toFixed(1)}%
           </span>
         )}
-        <span className="truncate">{sub}</span>
+        <span className="sm:truncate">{sub}</span>
       </div>
       {spark && <div className="mt-1"><Spark data={spark} color={color ?? 'var(--signal)'} /></div>}
     </div>

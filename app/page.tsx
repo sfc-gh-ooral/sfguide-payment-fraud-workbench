@@ -28,6 +28,9 @@ export default function Overview() {
   const chart = days.map((d) => ({ day: d.DAY.slice(5), Alerts: d.ALERTS, 'Fraud (bps)': +d.FRAUD_BPS.toFixed(1), 'Fraud payments': d.FRAUD_TXNS }));
   const maxR = Math.max(...reasons.map((r) => r.N));
   const fraudTxns = sum(days, 'FRAUD_TXNS');
+  // The map's per-cell counts are hover titles, so the largest cells are also listed as text.
+  const near = (lat: number, lon: number) => cities.reduce((b, c) => (Math.hypot(c.LAT - lat, c.LON - lon) < Math.hypot(b.LAT - lat, b.LON - lon) ? c : b), cities[0]);
+  const topHex = [...hex].sort((a, b) => b.FRAUD_TXNS - a.FRAUD_TXNS).slice(0, 5);
 
   return (
     <div className="space-y-4">
@@ -54,7 +57,7 @@ export default function Overview() {
               <ComposedChart data={chart} margin={{ left: -14, right: -6, top: 8 }}>
                 <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--signal)" stopOpacity={0.35} /><stop offset="1" stopColor="var(--signal)" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} />
+                <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={16} />
                 <YAxis yAxisId="a" tickLine={false} axisLine={false} />
                 <YAxis yAxisId="b" orientation="right" tickLine={false} axisLine={false} />
                 <Tooltip content={<ChartTip />} cursor={{ stroke: 'var(--line-strong)' }} />
@@ -83,7 +86,10 @@ export default function Overview() {
       <div className="grid lg:grid-cols-3 gap-3">
         <Panel className="lg:col-span-2" eyebrow="Where fraud lands" title="Confirmed fraud by H3 cell (resolution 3)" right={<PoweredBy>Geospatial H3</PoweredBy>}>
           <FraudMap cities={cities} hex={hex} label={`Map of confirmed fraud in ${hex.length} H3 cells across the US; larger circles mean more fraud`} />
-          <p className="text-xs muted mt-2">Bubble size = confirmed fraud payments in the cell (<span className="mono">H3_LATLNG_TO_CELL_STRING</span> on each payment&apos;s location). Hover a bubble for counts.</p>
+          <p className="text-xs muted mt-2">Bubble size = confirmed fraud payments in the cell (<span className="mono">H3_LATLNG_TO_CELL_STRING</span> on each payment&apos;s location). The five largest cells:</p>
+          <ul className="flex flex-wrap gap-1.5 mt-1.5" aria-label="Largest H3 cells by confirmed fraud">
+            {topHex.map((h) => <li key={h.H3_CELL}><Tag mono title={`H3 cell ${h.H3_CELL}`}>{cities.length ? `Near ${near(h.LAT, h.LON).CITY}` : h.H3_CELL} · {h.FRAUD_TXNS.toLocaleString()} fraud · {money(h.FRAUD_LOSS)}</Tag></li>)}
+          </ul>
         </Panel>
         <Panel eyebrow="Start here" title="Planted stories in this data">
           <ul className="space-y-2">

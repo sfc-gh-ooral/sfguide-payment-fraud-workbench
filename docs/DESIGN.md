@@ -54,20 +54,30 @@ Text on lime buttons is `#0A0C0F` (contrast 15:1).
 - UI: the system sans stack (`-apple-system, "Segoe UI", Inter, Roboto, sans-serif`), 13–14 px body,
   tight tracking on headings.
 - Data: the system monospace stack (`ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace`)
-  with tabular figures for IDs, amounts, scores, timers, and eyebrow labels (uppercase, 10–11 px,
+  with tabular figures for IDs, amounts, scores, timers, and eyebrow labels (uppercase, 11 px,
   0.14 em tracking). Monospace-forward data is this pack's signature.
+- Nothing renders below 11 px, including chart ticks, table headers, the bottom tab bar, and the
+  "Fraud Desk" line of the wordmark. SVG labels in the map are sized per breakpoint so they stay
+  about 11 px on screen (see Layout).
 
 ### Layout model
 
 - **Top bar, no sidebar.** Logo, five tabs, an environment badge (Sample or Live), a role chip
   ("Fraud analyst · Tier 2"), and a theme toggle.
 - **Signal ticker** under the top bar: the newest open alerts scroll past as monospace chips
-  (pauses on hover, static when the reader prefers reduced motion).
+  (pauses on hover or keyboard focus, static when the reader prefers reduced motion).
 - Content on a 12-column grid, max width 1440 px. Panels are square-cornered (6 px radius) with
   hairline borders, not floating rounded cards.
 - On phones the tabs move to a fixed **bottom tab bar**, panels stack, and tables become row cards.
   No horizontal page scroll at 390 px.
-- **Detail drawer** slides in from the right on the alert queue; the full case is its own screen.
+  - KPI labels and subtitles, model tiles, and timeline meta rows wrap below `sm` instead of
+    truncating, so no number or ID is cut off.
+  - The map has two label sets (desktop and phone sizes) placed without overlap; city labels that
+    would collide are dropped, and case stops always keep their times.
+  - The link graph's node labels are too small at phone width, so below `md` the account, device,
+    and IP IDs are also listed as text under the graph.
+- **Detail drawer** opens beside the alert queue from `xl`; below `xl` it sits under the list and
+  takes focus when it opens, so it scrolls into view. The full case is its own screen.
 
 ### Density, charts, motion
 
@@ -78,6 +88,30 @@ Text on lime buttons is `#0A0C0F` (contrast 15:1).
 - Motion: 160 ms fades and slides, skeleton shimmer while loading, counters that tick up on first
   paint, a pulsing dot on the Live badge and on overdue SLAs, a streaming text reveal for AI output.
   Everything honors `prefers-reduced-motion`.
+
+## Interaction and accessibility
+
+- Clickable rows have a real button for keyboard users: the alert ID in each queue row and phone
+  card opens the drawer with Enter or Space. A mouse can still click anywhere on the row.
+- Every dialog and drawer (the alert drawer and the Live-setup help) uses `useDialogKeys`
+  (`lib/use-dialog-keys.ts`): Escape closes it, focus moves into it, and focus returns to the opener.
+- No hover-only information: the map's per-cell counts are also shown as the five largest cells
+  under the overview map.
+- Contrast: every text token in the palette table meets WCAG AA (4.5:1) on `bg`, `surface`,
+  `surface-2`, and its own tinted pill background, in both themes. If a token changes, darken it
+  (light) or lighten it (dark) without changing the hue.
+- Focus ring: 2 px `signal` outline on `:focus-visible`.
+
+## Checks before a PR
+
+1. `npx tsc --noEmit` and `npm run lint`.
+2. Run the design detector on the hosted example at `--viewport 1440x900` and `--viewport 390x844`
+   for Overview, Alert queue, Case, Model & rules, and Ask. Fix legibility, keyboard, and overflow
+   findings; the ticker marquee and glow are intentional parts of this identity.
+3. Walk the five screens at 390 and 1440 px with the keyboard once: open and close the alert
+   drawer and the Live-setup help with Escape, and confirm no horizontal page scroll at 390 px.
+4. `rm -rf .next docs/try && npm run build:example`, confirm `app/api` is back, then
+   `npm run capture` against a running app.
 
 ## How this pack differs from the rest of the catalog
 

@@ -15,7 +15,7 @@ export function Wordmark() {
       <LogoMark />
       <span className="leading-none">
         <span className="block text-[15px] font-bold tracking-tight">Ferrovane</span>
-        <span className="block eyebrow !text-[9px] mt-0.5">Fraud Desk</span>
+        <span className="block eyebrow !text-[11px] !tracking-[0.08em] mt-0.5">Fraud Desk</span>
       </span>
     </span>
   );
