@@ -27,7 +27,7 @@ export function AlertModel({ alertId }: { alertId: string }) {
   return (
     <div className="space-y-3">
       <div>
-        <div className="flex items-center justify-between gap-2 mb-1.5"><span className="eyebrow">Model inputs</span><span className="flex items-center gap-2"><PoweredBy>Feature Store · Dynamic Table</PoweredBy><SourceChip ms={f.data?.ms} source={f.data?.source} /></span></div>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1.5"><span className="eyebrow">Model inputs</span><span className="flex flex-wrap items-center gap-2"><PoweredBy>Feature Store · Dynamic Table</PoweredBy><SourceChip ms={f.data?.ms} source={f.data?.source} /></span></div>
         {f.error ? <ErrorBox error={f.error} /> : !f.data ? <Skeleton className="h-28" /> : (
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
             {Object.entries(f.data.features).map(([k, v]) => <div key={k} className="flex justify-between gap-2 border-b border-[var(--line)] py-0.5"><dt className="muted">{LABEL[k] ?? k}</dt><dd className="mono font-semibold">{fmt(v)}</dd></div>)}
@@ -36,7 +36,7 @@ export function AlertModel({ alertId }: { alertId: string }) {
         {f.data && <p className="text-[11px] muted mt-1">Row for this payment in <span className="mono">{f.data.view}</span>.</p>}
       </div>
       <div className="inset p-2.5">
-        <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
           <span className="eyebrow">Re-score with the registered model</span>
           {rs.data?.source === 'sample' ? <Tag tone="ai" title="Captured from a live run; not scored now">Sample model response</Tag> : <PoweredBy>Snowpark ML · Model Registry</PoweredBy>}
         </div>
